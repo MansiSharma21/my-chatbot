@@ -6,7 +6,7 @@ import streamlit as st
 from openai import OpenAI
 from gtts import gTTS
 
-st.set_page_config(page_title="My AI Assistant", page_icon="🤖")
+st.set_page_config(page_title="Bebo", page_icon="😎")
 
 st.markdown("""<style>
 [data-testid="stAppViewContainer"] {background: linear-gradient(160deg,#fdf2f8,#eef2ff,#ecfeff);}
@@ -19,8 +19,8 @@ st.markdown("""<style>
 .stButton button {width:100%; border-radius:25px; border:2px solid #db2777; background:white;}
 .stButton button:hover {background:#db2777; color:white;}
 </style>
-<div class="banner"><h1>🤖 My AI Assistant</h1>
-Ask me anything in English • हिन्दी • ਪੰਜਾਬੀ</div>""", unsafe_allow_html=True)
+<div class="banner"><h1>😎 Meet Bebo</h1>
+Your witty Punjabi dost • English • हिन्दी • ਪੰਜਾਬੀ</div>""", unsafe_allow_html=True)
 
 client = OpenAI(api_key=st.secrets["GROQ_API_KEY"],
                 base_url="https://api.groq.com/openai/v1")
@@ -59,7 +59,7 @@ with st.sidebar:
         st.session_state.chat = []
     st.info("💡 Type your question, or tap the mic and speak.")
 
-avatars = {"user": "🧑", "assistant": "🤖"}
+avatars = {"user": "🧑", "assistant": "😎"}
 for m in st.session_state.chat:
     st.chat_message(m["role"], avatar=avatars[m["role"]]).write(m["content"])
 
@@ -91,8 +91,8 @@ if prompt or picked:
         st.session_state.chat.append({"role": "user", "content": text})
         today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %B %Y, %I:%M %p IST")
 
-        with st.chat_message("assistant", avatar="🤖"):
-            with st.spinner("✨ Thinking..."):
+        with st.chat_message("assistant", avatar="😎"):
+            with st.spinner("😎 Bebo is cooking a reply..."):
                 r = client.chat.completions.create(
                     model="openai/gpt-oss-120b",
                     messages=[{"role": "system", "content": f"{SYSTEM}\nNow: {today}"}]
