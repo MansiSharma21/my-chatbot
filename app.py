@@ -1,4 +1,7 @@
 import io
+import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import streamlit as st
 from openai import OpenAI
 from gtts import gTTS
@@ -6,10 +9,11 @@ from gtts import gTTS
 client = OpenAI(api_key=st.secrets["GROQ_API_KEY"],
                 base_url="https://api.groq.com/openai/v1")
 
-SYSTEM = """You are a helpful, friendly assistant. You understand English, Hindi and Punjabi,
-including Hinglish and Punjabi typed in English letters. Reply in the user's language
-(Hindi in Devanagari, Punjabi in Gurmukhi). Keep answers clear and short unless asked
-for detail. If unsure or possibly outdated, say so."""
+SYSTEM = """You are a helpful assistant who knows English, Hindi and Punjabi.
+Reply in the language of the user's LATEST message: English question, English answer;
+Hindi or Hinglish, answer in Devanagari; Punjabi, answer in Gurmukhi.
+For weather, news, prices, scores or anything recent, always use browser search,
+and say what date or time the information is from. Never make up facts. Keep answers short."""
 
 
 def voice_language(text):
@@ -23,7 +27,6 @@ def voice_language(text):
 st.title("My AI Assistant")
 st.caption("Ask in English, हिन्दी or ਪੰਜਾਬੀ. Type or speak.")
 read_aloud = st.sidebar.checkbox("Read replies aloud", value=True)
-slow = st.sidebar.checkbox("Speak slowly", value=False)
 
 if "chat" not in st.session_state:
     st.session_state.chat = []
@@ -44,21 +47,25 @@ if prompt:
 
         st.chat_message("user").write(text)
         st.session_state.chat.append({"role": "user", "content": text})
+        today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %B %Y, %I:%M %p IST")
 
         with st.chat_message("assistant"):
-            stream = client.chat.completions.create(
-                model="openai/gpt-oss-120b",
-                messages=[{"role": "system", "content": SYSTEM}] + st.session_state.chat[-10:],
-                reasoning_effort="low",
-                stream=True)
-            reply = st.write_stream(
-                c.choices[0].delta.content or "" for c in stream if c.choices)
+            with st.spinner("Thinking..."):
+                r = client.chat.completions.create(
+                    model="openai/gpt-oss-120b",
+                    messages=[{"role": "system", "content": f"{SYSTEM}\nNow: {today}"}]
+                             + st.session_state.chat[-4:],
+                    tools=[{"type": "browser_search"}],
+                    tool_choice="auto",
+                    reasoning_effort="low")
+            reply = re.sub(r"【.*?】", "", r.choices[0].message.content or "")
+            st.write(reply)
         st.session_state.chat.append({"role": "assistant", "content": reply})
 
-        if read_aloud:
-            clean = reply.replace("*", "").replace("#", "").replace("|", " ")
+        if read_aloud and reply:
+            clean = re.sub(r"https?://\S+|[*#|]", "", reply)
             audio = io.BytesIO()
-            gTTS(clean[:1000], lang=voice_language(clean), slow=slow).write_to_fp(audio)
+            gTTS(clean[:1000], lang=voice_language(clean)).write_to_fp(audio)
             st.audio(audio.getvalue(), format="audio/mp3", autoplay=True)
     except Exception as e:
         st.error(f"Something went wrong: {e}")
