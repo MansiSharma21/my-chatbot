@@ -44,33 +44,32 @@ st.markdown("""<style>
 .stApp, .stApp p, .stApp button, .stApp textarea
   {font-family:'Outfit','Baloo 2','Baloo Paaji 2',sans-serif;}
 [data-testid="stAppViewContainer"] {background:
-  radial-gradient(circle at 12% 10%, #7c3aed66, transparent 40%),
-  radial-gradient(circle at 90% 20%, #2563eb59, transparent 40%),
-  radial-gradient(circle at 75% 90%, #d946ef4d, transparent 40%), #0b0620;}
+  radial-gradient(circle at 10% 10%, #ffd6e8, transparent 40%),
+  radial-gradient(circle at 90% 85%, #ffe0ef, transparent 45%), #ffffff;}
 [data-testid="stHeader"], [data-testid="stBottom"] > div,
 [data-testid="stBottomBlockContainer"] {background:transparent;}
 [data-testid="stMainBlockContainer"] {max-width:820px; padding-top:3.5rem;}
-[data-testid="stSidebar"] {background:#140c2ee6; border-right:1px solid #ffffff1f;}
+[data-testid="stSidebar"] {background:#ffe4f0; border-right:1px solid #f9a8d4;}
 .hero {text-align:center; margin-bottom:22px;}
 .girl {width:min(230px,60vw); animation:float 4s ease-in-out infinite;
-  filter:drop-shadow(0 0 26px #d946efaa);}
+  filter:drop-shadow(0 10px 20px #f472b699);}
 .title {font-size:clamp(2.6rem,9vw,4.2rem); font-weight:800; letter-spacing:6px;
-  background:linear-gradient(90deg,#60a5fa,#c084fc,#f472b6);
-  -webkit-background-clip:text; color:transparent;}
+  color:#e91e78;}
 .bubble {display:inline-block; padding:8px 20px; border-radius:24px;
-  background:#ffffff14; border:1px solid #f472b6;}
-.stButton button {border-radius:18px; background:#ffffff0f;
-  border:1px solid #ffffff2e; transition:.25s;}
-.stButton button:hover {transform:translateY(-3px); border-color:#e879f9;
-  box-shadow:0 8px 28px #a855f766; color:white;}
+  background:#ffffff; border:1.5px solid #f9a8d4;}
+.stButton button {border-radius:18px; background:#ffffff; color:#4a1d34;
+  border:1.5px solid #f9a8d4; box-shadow:0 4px 12px #f9a8d455; transition:.25s;}
+.stButton button:hover {transform:translateY(-3px); background:#ffe4f0;
+  border-color:#e91e78; color:#4a1d34;}
 [class*="st-key-card"] button {min-height:84px;}
 [data-testid="stChatMessage"] {padding:14px 18px; margin-bottom:10px;
-  border-radius:6px 22px 22px 22px; background:#ffffff12; border:1px solid #ffffff1f;}
+  border-radius:6px 22px 22px 22px; background:#ffffff; border:1px solid #fbcfe8;
+  box-shadow:0 4px 14px #f9a8d444;}
 [class*="st-key-user"] [data-testid="stChatMessage"] {flex-direction:row-reverse;
-  margin-left:auto; width:fit-content; max-width:85%; border-radius:22px 6px 22px 22px;
-  background:linear-gradient(135deg,#4f46e5,#9333ea,#c026d3);}
-[data-testid="stChatInput"] > div {border-radius:32px; background:#1b1238e6;
-  border:1.5px solid #a855f7; box-shadow:0 0 24px #7c3aed55;}
+  margin-left:auto; width:fit-content; max-width:85%;
+  border-radius:22px 6px 22px 22px; background:#ffd6e8;}
+[data-testid="stChatInput"] > div {border-radius:32px; background:#ffffff;
+  border:2px solid #f472b6; box-shadow:0 4px 20px #f9a8d466;}
 @keyframes float {50% {transform:translateY(-10px);}}
 </style>""", unsafe_allow_html=True)
 
