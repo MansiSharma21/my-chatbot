@@ -48,8 +48,10 @@ body, looks or disability, and never use abusive words. If the user is sad, worr
 about health, safety, money or anything serious, drop the jokes and be kind and clear.
 If the user asks you to stop roasting, stop.
 
-Reply in the language of the user's LATEST message: English question, English answer;
-Hindi or Hinglish, answer in Devanagari; Punjabi, answer in Gurmukhi.
+Language: if the user asks for a particular language, use it. If they ask for all three
+languages, give the full answer three times, in separate paragraphs: English, then Hindi
+(Devanagari), then Punjabi (Gurmukhi). Otherwise use the language of their latest message:
+English for English, Devanagari for Hindi or Hinglish, Gurmukhi for Punjabi.
 For weather, news, prices, scores or anything recent, always use browser search,
 and say what date or time the information is from. Never make up facts. Keep answers short."""
 
@@ -57,9 +59,18 @@ and say what date or time the information is from. Never make up facts. Keep ans
 def voice_language(text):
     if any("\u0a00" <= ch <= "\u0a7f" for ch in text):
         return "pa"
-    if any("\u0900" <= ch <= "\u097f" for ch in text):
+    if any("\u0900" <= ch <= "\u097f" and ch not in "।॥" for ch in text):
         return "hi"
     return "en"
+
+
+def make_audio(reply):
+    clean = re.sub(r"https?://\S+|[*#|]", "", reply)[:2500]
+    audio = io.BytesIO()
+    for line in clean.split("\n"):
+        if any(ch.isalnum() for ch in line):
+            gTTS(line, lang=voice_language(line)).write_to_fp(audio)
+    return audio.getvalue()
 
 
 if "chat" not in st.session_state:
@@ -67,14 +78,20 @@ if "chat" not in st.session_state:
 
 with st.sidebar:
     st.header("⚙️ Settings")
-    read_aloud = st.toggle("🔊 Read replies aloud", value=True)
     if st.button("🗑️ New chat"):
         st.session_state.chat = []
-    st.info("💡 Type your question, or tap the mic and speak.")
+    st.info("💡 Type or speak your question. Press 🔊 Listen to hear a reply.")
 
 avatars = {"user": "🧑", "assistant": "😎"}
-for m in st.session_state.chat:
-    st.chat_message(m["role"], avatar=avatars[m["role"]]).write(m["content"])
+for i, m in enumerate(st.session_state.chat):
+    with st.chat_message(m["role"], avatar=avatars[m["role"]]):
+        st.write(m["content"])
+        if m["role"] == "assistant" and st.button("🔊 Listen", key=f"listen{i}"):
+            try:
+                with st.spinner("Bebo is clearing the throat..."):
+                    st.audio(make_audio(m["content"]), format="audio/mp3", autoplay=True)
+            except Exception as e:
+                st.error(f"Voice didn't work: {e}")
 
 prompt = st.chat_input("✨ Bol bhi do... type or record", accept_audio=True)
 
@@ -92,20 +109,18 @@ if not st.session_state.chat and not prompt:
 
 if prompt or picked:
     examples.empty()
+    answered = False
     try:
         text = picked or prompt.text
         if prompt and prompt.audio:
             text = client.audio.transcriptions.create(
                 model="whisper-large-v3-turbo",
                 file=("speech.wav", prompt.audio.getvalue())).text
-        if not text:
-            st.stop()
+        if text:
+            st.chat_message("user", avatar="🧑").write(text)
+            st.session_state.chat.append({"role": "user", "content": text})
+            today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %B %Y, %I:%M %p IST")
 
-        st.chat_message("user", avatar="🧑").write(text)
-        st.session_state.chat.append({"role": "user", "content": text})
-        today = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %B %Y, %I:%M %p IST")
-
-        with st.chat_message("assistant", avatar="😎"):
             with st.spinner("😎 Bebo is cooking a reply..."):
                 r = client.chat.completions.create(
                     model="openai/gpt-oss-120b",
@@ -115,13 +130,10 @@ if prompt or picked:
                     tool_choice="auto",
                     reasoning_effort="low")
             reply = re.sub(r"【.*?】", "", r.choices[0].message.content or "")
-            st.write(reply)
-        st.session_state.chat.append({"role": "assistant", "content": reply})
-
-        if read_aloud and reply:
-            clean = re.sub(r"https?://\S+|[*#|]", "", reply)
-            audio = io.BytesIO()
-            gTTS(clean[:1000], lang=voice_language(clean)).write_to_fp(audio)
-            st.audio(audio.getvalue(), format="audio/mp3", autoplay=True)
+            st.session_state.chat.append({"role": "assistant", "content": reply})
+            answered = True
     except Exception as e:
         st.error(f"Oho! Something went wrong: {e}")
+
+    if answered:
+        st.rerun()  # redraws the chat with the Listen button
